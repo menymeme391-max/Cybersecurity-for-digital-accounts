@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Intelligence Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body { background: #050505; color: #00ffcc; font-family: 'Courier New', monospace; overflow: hidden; }
+        .cyber-card { border: 1px solid #00ffcc; background: rgba(0, 255, 204, 0.05); backdrop-filter: blur(10px); }
+        .glow { box-shadow: 0 0 15px #00ffcc; }
+    </style>
+</head>
+<body class="flex items-center justify-center h-screen">
+
+    <div id="app" class="cyber-card p-8 rounded-lg w-full max-w-2xl opacity-0">
+        <h1 class="text-3xl mb-6 font-bold text-center uppercase tracking-widest">Phone Intel System</h1>
+        
+        <div class="flex gap-4 mb-8">
+            <input id="phoneNumber" type="text" placeholder="أدخل الرقم مع رمز الدولة (مثلاً 2010...)" 
+                   class="bg-black border border-[#00ffcc] p-3 flex-1 text-[#00ffcc] outline-none glow">
+            <button onclick="trackNumber()" class="bg-[#00ffcc] text-black px-6 font-bold hover:bg-white transition-all">
+                تحليل البيانات
+            </button>
+        </div>
+
+        <div id="results" class="grid grid-cols-2 gap-4 hidden">
+            </div>
+    </div>
+
+    <script>
+        // تحريك دخول الواجهة بـ GSAP
+        gsap.to("#app", { opacity: 1, duration: 1.5, y: -20, ease: "power4.out" });
+
+        async function trackNumber() {
+            const number = document.getElementById('phoneNumber').value;
+            const apiKey = 'ضع_مفتاحك_هنا'; // ضعي الـ Access Key الخاص بكِ هنا
+            
+            // تأثير بصري للتحميل
+            gsap.to("button", { scale: 0.9, yoyo: true, repeat: 1 });
+
+            try {
+                const response = await fetch(`http://apilayer.net/api/validate?access_key=${apiKey}&number=${number}`);
+                const data = await response.json();
+
+                if(data.valid) {
+                    displayResults(data);
+                } else {
+                    alert("الرقم غير صحيح أو هناك خطأ في المفتاح!");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+
+        function displayResults(data) {
+            const resDiv = document.getElementById('results');
+            resDiv.classList.remove('hidden');
+            resDiv.innerHTML = `
+                <div class="p-4 border border-[#00ffcc]">الدولة: ${data.country_name}</div>
+                <div class="p-4 border border-[#00ffcc]">الموقع: ${data.location}</div>
+                <div class="p-4 border border-[#00ffcc]">الشركة: ${data.carrier}</div>
+                <div class="p-4 border border-[#00ffcc]">النوع: ${data.line_type}</div>
+            `;
+            gsap.from("#results div", { opacity: 0, x: -20, stagger: 0.2 });
+        }
+    </script>
+</body>
+</html>
